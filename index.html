@@ -47,17 +47,63 @@
                 <div class="header-logo">U</div>
                 <div>
                     <h1>Umfragen-App</h1>
-                    <p>Verwaltungsübersicht</p>
+                    <p id="dashboard-subtitle"></p>
                 </div>
             </div>
 
             <div class="header-user">
                 <p id="welcome-message"></p>
+
+                <button id="change-password-button" class="logout-button">
+                    Passwort ändern
+                </button>
+
                 <button id="logout-button" class="logout-button">
                     Abmelden
                 </button>
             </div>
         </header>
+
+
+        <!-- Passwort ändern -->
+        <section id="password-section" class="password-section" hidden>
+            <h3>Passwort ändern</h3>
+
+            <form id="password-form">
+                <label for="old-password">Altes Passwort</label>
+                <input
+                    type="password"
+                    id="old-password"
+                    required
+                    placeholder="Altes Passwort eingeben"
+                >
+
+                <label for="new-password">Neues Passwort</label>
+                <input
+                    type="password"
+                    id="new-password"
+                    required
+                    minlength="8"
+                    placeholder="Neues Passwort eingeben"
+                >
+
+                <label for="repeat-password">Neues Passwort wiederholen</label>
+                <input
+                    type="password"
+                    id="repeat-password"
+                    required
+                    minlength="8"
+                    placeholder="Neues Passwort wiederholen"
+                >
+
+                <button type="submit">Passwort speichern</button>
+                <button type="button" id="cancel-password-button">
+                    Abbrechen
+                </button>
+
+                <p id="password-message"></p>
+            </form>
+        </section>
 
 
         <!-- Admin-Bereich -->

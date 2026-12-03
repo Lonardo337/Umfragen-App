@@ -765,6 +765,10 @@ loginForm.addEventListener("submit", async (event) => {
     // Begrüßung anzeigen
     document.getElementById("welcome-message").textContent =
         `Willkommen, ${profile.username}!`;
+    document.getElementById("dashboard-subtitle").textContent =
+    profile.role === "admin"
+        ? "Verwaltungsübersicht"
+        : "Teilnehmerbereich";
 
     // Passenden Bereich anzeigen
     if (profile.role === "admin") {
@@ -832,4 +836,90 @@ logoutButton.addEventListener("click", async () => {
     }
 
     window.location.reload();
+});
+
+
+// Passwort ändern: Formular öffnen und schließen
+const changePasswordButton = document.getElementById("change-password-button");
+const cancelPasswordButton = document.getElementById("cancel-password-button");
+const passwordSection = document.getElementById("password-section");
+const passwordForm = document.getElementById("password-form");
+const passwordMessage = document.getElementById("password-message");
+
+changePasswordButton.addEventListener("click", () => {
+    passwordSection.hidden = !passwordSection.hidden;
+    passwordMessage.textContent = "";
+});
+
+cancelPasswordButton.addEventListener("click", () => {
+    passwordSection.hidden = true;
+    passwordForm.reset();
+    passwordMessage.textContent = "";
+});
+
+// Passwortänderung verarbeiten
+passwordForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const oldPassword = document.getElementById("old-password").value;
+    const newPassword = document.getElementById("new-password").value;
+    const repeatPassword = document.getElementById("repeat-password").value;
+
+    passwordMessage.textContent = "";
+
+    // Neues Passwort überprüfen
+    if (newPassword.length < 8) {
+        passwordMessage.textContent =
+            "Das neue Passwort muss mindestens 8 Zeichen lang sein.";
+        return;
+    }
+
+    if (newPassword !== repeatPassword) {
+        passwordMessage.textContent =
+            "Die beiden neuen Passwörter stimmen nicht überein.";
+        return;
+    }
+
+    passwordMessage.textContent = "Altes Passwort wird überprüft ...";
+
+    // Aktuell angemeldeten Benutzer abrufen
+    const { data: { user }, error: userError } =
+        await supabase.auth.getUser();
+
+    if (userError || !user || !user.email) {
+        passwordMessage.textContent =
+            "Dein Benutzerkonto konnte nicht gefunden werden.";
+        return;
+    }
+
+    // Altes Passwort durch erneute Anmeldung überprüfen
+    const { error: loginError } =
+        await supabase.auth.signInWithPassword({
+            email: user.email,
+            password: oldPassword
+        });
+
+    if (loginError) {
+        passwordMessage.textContent =
+            "Das alte Passwort ist nicht richtig.";
+        return;
+    }
+
+    // Neues Passwort speichern
+    const { error: updateError } =
+        await supabase.auth.updateUser({
+            password: newPassword
+        });
+
+    if (updateError) {
+        passwordMessage.textContent =
+            "Das neue Passwort konnte nicht gespeichert werden.";
+        console.error(updateError);
+        return;
+    }
+
+    passwordMessage.textContent =
+        "Dein Passwort wurde erfolgreich geändert!";
+
+    passwordForm.reset();
 });
